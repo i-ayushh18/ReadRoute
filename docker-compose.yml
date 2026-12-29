@@ -1,0 +1,56 @@
+name: readroute
+
+x-app-environment: &app-environment
+  DATABASE_URL: postgresql://readroute:readroute@postgres:5432/readroute?schema=public
+  APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+  UNPAYWALL_EMAIL: ${UNPAYWALL_EMAIL:-}
+  OPENALEX_MAX_REQUESTS_PER_MINUTE: ${OPENALEX_MAX_REQUESTS_PER_MINUTE:-30}
+  CROSSREF_MAX_REQUESTS_PER_MINUTE: ${CROSSREF_MAX_REQUESTS_PER_MINUTE:-30}
+  PROVIDER_TIMEOUT_MS: ${PROVIDER_TIMEOUT_MS:-8000}
+  PROVIDER_MAX_RESULTS: ${PROVIDER_MAX_RESULTS:-20}
+  DEMO_CREDITS: ${DEMO_CREDITS:-1000}
+
+services:
+  postgres:
+    image: postgres:16.6-alpine3.21
+    environment:
+      POSTGRES_USER: readroute
+      POSTGRES_PASSWORD: readroute
+      POSTGRES_DB: readroute
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["readroute_db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U readroute -d readroute"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  migrate:
+    build: .
+    environment: *app-environment
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+  app:
+    build: .
+    environment: *app-environment
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  redis:
+    profiles: ["optional-redis"]
+    image: redis:7.4.2-alpine3.21
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  readroute_db:
