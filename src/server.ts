@@ -367,11 +367,13 @@ const vercelWeb = path.join(process.cwd(), "public");
 
 const buildWeb = path.join(serverDir, "..", "web");
 
-const webRoot = existsSync(path.join(localWeb, "index.html"))
-  ? localWeb
-  : existsSync(path.join(vercelWeb, "index.html"))
-    ? vercelWeb
-    : buildWeb;
+const webRoot = process.env.VERCEL
+  ? vercelWeb
+  : existsSync(path.join(localWeb, "index.html"))
+    ? localWeb
+    : existsSync(path.join(vercelWeb, "index.html"))
+      ? vercelWeb
+      : buildWeb;
 
 app.use(express.static(webRoot));
 
