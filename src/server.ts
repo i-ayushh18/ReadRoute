@@ -4,7 +4,21 @@ import express, {
   type NextFunction,
 } from "express";
 import cors from "cors";
-import { default as helmet } from "helmet";
+import {
+  contentSecurityPolicy,
+  crossOriginEmbedderPolicy,
+  crossOriginOpenerPolicy,
+  crossOriginResourcePolicy,
+  originAgentCluster,
+  referrerPolicy,
+  strictTransportSecurity,
+  xContentTypeOptions,
+  xDnsPrefetchControl,
+  xDownloadOptions,
+  xFrameOptions,
+  xPermittedCrossDomainPolicies,
+  xXssProtection,
+} from "helmet";
 import crypto from "node:crypto";
 import path from "node:path";
 import { existsSync } from "node:fs";
@@ -29,7 +43,21 @@ const appBaseUrl =
 
 app.disable("x-powered-by");
 
-app.use(helmet());
+app.use(
+  contentSecurityPolicy(),
+  crossOriginEmbedderPolicy(),
+  crossOriginOpenerPolicy(),
+  crossOriginResourcePolicy(),
+  originAgentCluster(),
+  referrerPolicy(),
+  strictTransportSecurity(),
+  xContentTypeOptions(),
+  xDnsPrefetchControl(),
+  xDownloadOptions(),
+  xFrameOptions(),
+  xPermittedCrossDomainPolicies(),
+  xXssProtection(),
+);
 
 app.use(cors({ origin: appBaseUrl }));
 

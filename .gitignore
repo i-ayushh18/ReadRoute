@@ -6,3 +6,4 @@ public/
 !.env.example
 coverage/
 *.log
+.vercel
