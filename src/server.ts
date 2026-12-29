@@ -4,7 +4,7 @@ import express, {
   type NextFunction,
 } from "express";
 import cors from "cors";
-import helmet from "helmet";
+import { default as helmet } from "helmet";
 import crypto from "node:crypto";
 import path from "node:path";
 import { existsSync } from "node:fs";
